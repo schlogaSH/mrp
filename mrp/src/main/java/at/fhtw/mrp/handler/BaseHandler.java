@@ -1,0 +1,51 @@
+package at.fhtw.mrp.handler;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpHandler;
+
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+
+// Gemeinsame Hilfsmethoden für alle Handler, damit ich das nicht überall neu schreiben muss
+public abstract class BaseHandler implements HttpHandler {
+
+    protected final ObjectMapper mapper = new ObjectMapper();
+
+    // liest den Body vom Request als Text ein
+    protected String readBody(HttpExchange exchange) throws IOException {
+        return new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+    }
+
+    // schickt eine Antwort als JSON zurück
+    protected void sendJson(HttpExchange exchange, int status, Object data) throws IOException {
+        String json = mapper.writeValueAsString(data);
+        byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
+        exchange.getResponseHeaders().set("Content-Type", "application/json");
+        exchange.sendResponseHeaders(status, bytes.length);
+        OutputStream os = exchange.getResponseBody();
+        os.write(bytes);
+        os.close();
+    }
+
+    // für einfache Meldungen wie {"message": "..."}
+    protected void sendMessage(HttpExchange exchange, int status, String message) throws IOException {
+        sendJson(exchange, status, java.util.Map.of("message", message));
+    }
+
+    // Antwort ohne Body, z.B. bei 204 No Content
+    protected void sendEmpty(HttpExchange exchange, int status) throws IOException {
+        exchange.sendResponseHeaders(status, -1);
+        exchange.close();
+    }
+
+    // holt den Token aus dem Header "Authorization: Bearer <token>"
+    protected String getToken(HttpExchange exchange) {
+        String header = exchange.getRequestHeaders().getFirst("Authorization");
+        if (header == null || !header.startsWith("Bearer ")) {
+            return null;
+        }
+        return header.substring(7);
+    }
+}
