@@ -2,7 +2,7 @@
 
 Semesterprojekt SWEN1, Zwischenabgabe.
 
-GitHub: https://github.com/DEIN-NAME/mrp   <- noch eintragen!
+GitHub: GitHub: https://github.com/schlogaSH/mrp.git
 
 ## Starten
 
