@@ -5,10 +5,14 @@ import at.fhtw.mrp.model.MediaEntry;
 import at.fhtw.mrp.model.User;
 import at.fhtw.mrp.repository.MediaRepository;
 
+import java.time.Year;
 import java.util.List;
 
 // Logik für die Media Eintraege
 public class MediaService {
+
+    private static final int MIN_RELEASE_YEAR = 1850;
+    private static final int MAX_AGE_RESTRICTION = 18;
 
     private final MediaRepository mediaRepository;
 
@@ -64,6 +68,14 @@ public class MediaService {
         }
         if (media.getMediaType() == null) {
             throw new ApiException(400, "Medientyp muss movie, series oder game sein");
+        }
+        // ein paar Jahre in die Zukunft sind erlaubt, z.B. für angekündigte Spiele
+        int maxYear = Year.now().getValue() + 5;
+        if (media.getReleaseYear() < MIN_RELEASE_YEAR || media.getReleaseYear() > maxYear) {
+            throw new ApiException(400, "Erscheinungsjahr muss zwischen " + MIN_RELEASE_YEAR + " und " + maxYear + " liegen");
+        }
+        if (media.getAgeRestriction() < 0 || media.getAgeRestriction() > MAX_AGE_RESTRICTION) {
+            throw new ApiException(400, "Altersbeschraenkung muss zwischen 0 und " + MAX_AGE_RESTRICTION + " liegen");
         }
     }
 }
