@@ -5,7 +5,7 @@ public class User {
 
     private int id;
     private String username;
-    private String password;
+    private String password; // beim Registrieren das eingegebene Passwort, aus der Datenbank der BCrypt-Hash
     private String token;
 
     // leerer Konstruktor, den braucht Jackson zum Einlesen vom JSON

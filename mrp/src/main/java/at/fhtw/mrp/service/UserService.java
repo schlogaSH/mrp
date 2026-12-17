@@ -3,6 +3,7 @@ package at.fhtw.mrp.service;
 import at.fhtw.mrp.exception.ApiException;
 import at.fhtw.mrp.model.User;
 import at.fhtw.mrp.repository.UserRepository;
+import org.mindrot.jbcrypt.BCrypt;
 
 import java.util.UUID;
 
@@ -22,8 +23,10 @@ public class UserService {
         if (userRepository.findByUsername(username) != null) {
             throw new ApiException(409, "Username ist schon vergeben");
         }
-        // TODO: Passwort noch hashen, wird im naechsten Schritt eingebaut
-        userRepository.save(new User(0, username, password, null));
+        // Das Passwort wird nie im Klartext gespeichert, nur der Hash.
+        // gensalt() erzeugt einen zufälligen Salt, dadurch haben gleiche Passwörter verschiedene Hashes.
+        String hash = BCrypt.hashpw(password, BCrypt.gensalt());
+        userRepository.save(new User(0, username, hash, null));
     }
 
     // gibt den neuen Token zurück
@@ -32,7 +35,8 @@ public class UserService {
             throw new ApiException(400, "Username und Passwort duerfen nicht leer sein");
         }
         User user = userRepository.findByUsername(username);
-        if (user == null || !user.getPassword().equals(password)) {
+        // checkpw hasht das eingegebene Passwort mit dem Salt aus dem gespeicherten Hash und vergleicht
+        if (user == null || !BCrypt.checkpw(password, user.getPassword())) {
             throw new ApiException(401, "Username oder Passwort falsch");
         }
         // zufälliger Token
