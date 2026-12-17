@@ -1,8 +1,8 @@
 # Media Ratings Platform (MRP)
 
-Semesterprojekt SWEN1, Zwischenabgabe.
+Semesterprojekt SWEN1.
 
-GitHub: GitHub: https://github.com/schlogaSH/mrp.git
+GitHub: https://github.com/schlogaSH/mrp
 
 ## Starten
 
@@ -13,3 +13,24 @@ GitHub: GitHub: https://github.com/schlogaSH/mrp.git
 
 Wenn die Tabellen geaendert werden: `docker compose down -v` und neu starten,
 weil das init.sql nur beim allerersten Start ausgefuehrt wird.
+
+## Datenbank-Konfiguration
+
+Die Verbindung kann ueber Umgebungsvariablen geaendert werden:
+`DB_URL`, `DB_USER`, `DB_PASSWORD`. Ohne diese Variablen gelten die Werte
+aus der `docker-compose.yml` (localhost:5432, Datenbank/User/Passwort `mrp`).
+
+## Endpunkte
+
+| Methode | Route | Token | Antwort |
+|---|---|---|---|
+| POST | /api/users/register | nein | 201, 400, 409 |
+| POST | /api/users/login | nein | 200 + Token, 400, 401 |
+| POST | /api/users/logout | ja | 204, 401 |
+| GET | /api/media | ja | 200 |
+| POST | /api/media | ja | 201, 400 |
+| GET | /api/media/{id} | ja | 200, 404 |
+| PUT | /api/media/{id} | ja, nur Ersteller | 200, 400, 403, 404 |
+| DELETE | /api/media/{id} | ja, nur Ersteller | 204, 403, 404 |
+
+Falsche HTTP-Methode: 405. Datenbankfehler: 500.
