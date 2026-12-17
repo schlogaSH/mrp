@@ -3,8 +3,16 @@
 CREATE TABLE IF NOT EXISTS users (
     id       SERIAL PRIMARY KEY,
     username VARCHAR(50) UNIQUE NOT NULL,
-    password VARCHAR(100) NOT NULL,
-    token    VARCHAR(100)
+    password VARCHAR(100) NOT NULL
+);
+
+-- Ein Login erzeugt eine Session. Ein User kann mehrere gleichzeitig haben (z.B. Laptop und Handy).
+-- Abgelaufene Tokens werden nicht mehr akzeptiert, beim Logout wird die Session gelöscht.
+CREATE TABLE IF NOT EXISTS sessions (
+    token      VARCHAR(100) PRIMARY KEY,
+    user_id    INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at TIMESTAMP DEFAULT NOW(),
+    expires_at TIMESTAMP NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS media (

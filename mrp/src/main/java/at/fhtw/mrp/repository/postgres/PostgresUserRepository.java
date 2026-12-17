@@ -42,43 +42,12 @@ public class PostgresUserRepository implements UserRepository {
         }
     }
 
-    @Override
-    public User findByToken(String token) {
-        String sql = "SELECT * FROM users WHERE token = ?";
-        try (Connection conn = Database.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setString(1, token);
-            ResultSet rs = stmt.executeQuery();
-            if (rs.next()) {
-                return readUser(rs);
-            }
-            return null;
-        } catch (SQLException e) {
-            throw new DatabaseException("Fehler beim Suchen vom Token", e);
-        }
-    }
-
-    @Override
-    public void updateToken(int userId, String token) {
-        String sql = "UPDATE users SET token = ? WHERE id = ?";
-        try (Connection conn = Database.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setString(1, token);
-            stmt.setInt(2, userId);
-            stmt.executeUpdate();
-        } catch (SQLException e) {
-            // Fehler wird weitergegeben, damit der Login keinen ungespeicherten Token zurückgibt
-            throw new DatabaseException("Fehler beim Speichern vom Token", e);
-        }
-    }
-
     // macht aus einer Zeile der Tabelle ein User Objekt
     private User readUser(ResultSet rs) throws SQLException {
         return new User(
                 rs.getInt("id"),
                 rs.getString("username"),
-                rs.getString("password"),
-                rs.getString("token")
+                rs.getString("password")
         );
     }
 }

@@ -11,9 +11,4 @@ public interface UserRepository {
 
     // gibt null zurück, wenn es den User nicht gibt
     User findByUsername(String username);
-
-    // gibt null zurück, wenn der Token zu keinem User gehört
-    User findByToken(String token);
-
-    void updateToken(int userId, String token);
 }

@@ -33,6 +33,13 @@ public class UserHandler extends BaseHandler {
             } else {
                 methodNotAllowed(exchange);
             }
+        } else if (path.equals("/api/users/logout")) {
+            if (method.equals("POST")) {
+                userService.logout(getToken(exchange));
+                sendEmpty(exchange, 204);
+            } else {
+                methodNotAllowed(exchange);
+            }
         } else {
             // TODO: Profil, Rating-Verlauf und Favoriten kommen bei der Endabgabe
             sendMessage(exchange, 404, "Route nicht gefunden");
