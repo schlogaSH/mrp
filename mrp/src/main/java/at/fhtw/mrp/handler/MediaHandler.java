@@ -45,9 +45,9 @@ public class MediaHandler extends BaseHandler {
             if (method.equals("GET")) {
                 sendJson(exchange, 200, mediaService.getById(id));
             } else if (method.equals("PUT")) {
-                update(exchange, id);
+                update(exchange, id, user);
             } else if (method.equals("DELETE")) {
-                mediaService.delete(id);
+                mediaService.delete(id, user);
                 sendEmpty(exchange, 204);
             } else {
                 methodNotAllowed(exchange);
@@ -64,9 +64,9 @@ public class MediaHandler extends BaseHandler {
         sendJson(exchange, 201, Map.of("id", newId));
     }
 
-    private void update(HttpExchange exchange, int id) throws IOException {
+    private void update(HttpExchange exchange, int id, User user) throws IOException {
         MediaEntry media = mapper.readValue(readBody(exchange), MediaEntry.class);
-        mediaService.update(id, media);
+        mediaService.update(id, media, user);
         sendMessage(exchange, 200, "Medium aktualisiert");
     }
 

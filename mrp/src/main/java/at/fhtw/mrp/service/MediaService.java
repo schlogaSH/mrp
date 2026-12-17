@@ -2,6 +2,7 @@ package at.fhtw.mrp.service;
 
 import at.fhtw.mrp.exception.ApiException;
 import at.fhtw.mrp.model.MediaEntry;
+import at.fhtw.mrp.model.User;
 import at.fhtw.mrp.repository.MediaRepository;
 
 import java.util.List;
@@ -35,17 +36,26 @@ public class MediaService {
         return mediaRepository.save(media);
     }
 
-    public void update(int id, MediaEntry changes) {
+    public void update(int id, MediaEntry changes, User user) {
         MediaEntry existing = getById(id); // wirft 404, wenn es das Medium nicht gibt
+        checkOwner(existing, user);
         validate(changes);
         changes.setId(id);
         changes.setCreatorId(existing.getCreatorId());
         mediaRepository.update(changes);
     }
 
-    public void delete(int id) {
-        getById(id); // wirft 404, wenn es das Medium nicht gibt
+    public void delete(int id, User user) {
+        MediaEntry existing = getById(id); // wirft 404, wenn es das Medium nicht gibt
+        checkOwner(existing, user);
         mediaRepository.delete(id);
+    }
+
+    // nur der User, der das Medium angelegt hat, darf es ändern oder löschen
+    private void checkOwner(MediaEntry media, User user) {
+        if (media.getCreatorId() != user.getId()) {
+            throw new ApiException(403, "Nur der Ersteller darf dieses Medium aendern oder loeschen");
+        }
     }
 
     private void validate(MediaEntry media) {
