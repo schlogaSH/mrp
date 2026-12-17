@@ -9,11 +9,13 @@ public interface MediaRepository {
 
     List<MediaEntry> findAll();
 
+    // gibt null zurück, wenn es das Medium nicht gibt
     MediaEntry findById(int id);
 
+    // gibt die neue id zurück
     int save(MediaEntry media);
 
-    boolean update(MediaEntry media);
+    void update(MediaEntry media);
 
-    boolean delete(int id);
+    void delete(int id);
 }

@@ -1,6 +1,7 @@
 package at.fhtw.mrp.repository.postgres;
 
 import at.fhtw.mrp.database.Database;
+import at.fhtw.mrp.exception.DatabaseException;
 import at.fhtw.mrp.repository.MediaRepository;
 import at.fhtw.mrp.model.MediaEntry;
 import at.fhtw.mrp.model.MediaType;
@@ -26,7 +27,7 @@ public class PostgresMediaRepository implements MediaRepository {
                 list.add(readMedia(rs));
             }
         } catch (SQLException e) {
-            System.out.println("Fehler beim Laden der Medien: " + e.getMessage());
+            throw new DatabaseException("Fehler beim Laden der Medien", e);
         }
         return list;
     }
@@ -41,13 +42,13 @@ public class PostgresMediaRepository implements MediaRepository {
             if (rs.next()) {
                 return readMedia(rs);
             }
+            return null;
         } catch (SQLException e) {
-            System.out.println("Fehler beim Laden vom Medium: " + e.getMessage());
+            throw new DatabaseException("Fehler beim Laden vom Medium", e);
         }
-        return null;
     }
 
-    // speichert einen neuen Eintrag und gibt die neue id zurück (-1 wenn Fehler)
+    // speichert einen neuen Eintrag und gibt die neue id zurück
     @Override
     public int save(MediaEntry media) {
         String sql = "INSERT INTO media (title, description, media_type, release_year, genres, age_restriction, creator_id) "
@@ -62,17 +63,15 @@ public class PostgresMediaRepository implements MediaRepository {
             stmt.setInt(6, media.getAgeRestriction());
             stmt.setInt(7, media.getCreatorId());
             ResultSet rs = stmt.executeQuery();
-            if (rs.next()) {
-                return rs.getInt("id");
-            }
+            rs.next();
+            return rs.getInt("id");
         } catch (SQLException e) {
-            System.out.println("Fehler beim Speichern vom Medium: " + e.getMessage());
+            throw new DatabaseException("Fehler beim Speichern vom Medium", e);
         }
-        return -1;
     }
 
     @Override
-    public boolean update(MediaEntry media) {
+    public void update(MediaEntry media) {
         String sql = "UPDATE media SET title = ?, description = ?, media_type = ?, release_year = ?, "
                 + "genres = ?, age_restriction = ? WHERE id = ?";
         try (Connection conn = Database.getConnection();
@@ -84,23 +83,21 @@ public class PostgresMediaRepository implements MediaRepository {
             stmt.setString(5, String.join(",", media.getGenres()));
             stmt.setInt(6, media.getAgeRestriction());
             stmt.setInt(7, media.getId());
-            return stmt.executeUpdate() > 0;
+            stmt.executeUpdate();
         } catch (SQLException e) {
-            System.out.println("Fehler beim Ändern vom Medium: " + e.getMessage());
-            return false;
+            throw new DatabaseException("Fehler beim Ändern vom Medium", e);
         }
     }
 
     @Override
-    public boolean delete(int id) {
+    public void delete(int id) {
         String sql = "DELETE FROM media WHERE id = ?";
         try (Connection conn = Database.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, id);
-            return stmt.executeUpdate() > 0;
+            stmt.executeUpdate();
         } catch (SQLException e) {
-            System.out.println("Fehler beim Löschen vom Medium: " + e.getMessage());
-            return false;
+            throw new DatabaseException("Fehler beim Löschen vom Medium", e);
         }
     }
 

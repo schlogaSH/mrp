@@ -1,8 +1,9 @@
 package at.fhtw.mrp.repository.postgres;
 
 import at.fhtw.mrp.database.Database;
-import at.fhtw.mrp.repository.UserRepository;
+import at.fhtw.mrp.exception.DatabaseException;
 import at.fhtw.mrp.model.User;
+import at.fhtw.mrp.repository.UserRepository;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -12,19 +13,16 @@ import java.sql.SQLException;
 // Alles was mit der users Tabelle zu tun hat
 public class PostgresUserRepository implements UserRepository {
 
-    // speichert einen neuen User, gibt false zurück wenn es nicht geklappt hat
     @Override
-    public boolean save(User user) {
+    public void save(User user) {
         String sql = "INSERT INTO users (username, password) VALUES (?, ?)";
         try (Connection conn = Database.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, user.getUsername());
             stmt.setString(2, user.getPassword());
             stmt.executeUpdate();
-            return true;
         } catch (SQLException e) {
-            System.out.println("Fehler beim Speichern vom User: " + e.getMessage());
-            return false;
+            throw new DatabaseException("Fehler beim Speichern vom User", e);
         }
     }
 
@@ -38,10 +36,10 @@ public class PostgresUserRepository implements UserRepository {
             if (rs.next()) {
                 return readUser(rs);
             }
+            return null;
         } catch (SQLException e) {
-            System.out.println("Fehler beim Suchen vom User: " + e.getMessage());
+            throw new DatabaseException("Fehler beim Suchen vom User", e);
         }
-        return null;
     }
 
     @Override
@@ -54,10 +52,10 @@ public class PostgresUserRepository implements UserRepository {
             if (rs.next()) {
                 return readUser(rs);
             }
+            return null;
         } catch (SQLException e) {
-            System.out.println("Fehler beim Suchen vom Token: " + e.getMessage());
+            throw new DatabaseException("Fehler beim Suchen vom Token", e);
         }
-        return null;
     }
 
     @Override
@@ -69,7 +67,8 @@ public class PostgresUserRepository implements UserRepository {
             stmt.setInt(2, userId);
             stmt.executeUpdate();
         } catch (SQLException e) {
-            System.out.println("Fehler beim Speichern vom Token: " + e.getMessage());
+            // Fehler wird weitergegeben, damit der Login keinen ungespeicherten Token zurückgibt
+            throw new DatabaseException("Fehler beim Speichern vom Token", e);
         }
     }
 

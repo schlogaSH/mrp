@@ -7,10 +7,12 @@ import at.fhtw.mrp.model.User;
 // So kann man im Unit-Test später ein Mock-Objekt übergeben.
 public interface UserRepository {
 
-    boolean save(User user);
+    void save(User user);
 
+    // gibt null zurück, wenn es den User nicht gibt
     User findByUsername(String username);
 
+    // gibt null zurück, wenn der Token zu keinem User gehört
     User findByToken(String token);
 
     void updateToken(int userId, String token);

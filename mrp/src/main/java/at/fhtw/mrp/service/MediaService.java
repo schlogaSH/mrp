@@ -1,5 +1,6 @@
 package at.fhtw.mrp.service;
 
+import at.fhtw.mrp.exception.ApiException;
 import at.fhtw.mrp.model.MediaEntry;
 import at.fhtw.mrp.repository.MediaRepository;
 
@@ -20,37 +21,39 @@ public class MediaService {
     }
 
     public MediaEntry getById(int id) {
-        return mediaRepository.findById(id);
+        MediaEntry media = mediaRepository.findById(id);
+        if (media == null) {
+            throw new ApiException(404, "Medium nicht gefunden");
+        }
+        return media;
     }
 
-    // gibt die neue id zurück, -1 wenn etwas nicht passt
+    // gibt die neue id zurück
     public int create(MediaEntry media, int userId) {
-        if (!isValid(media)) {
-            return -1;
-        }
+        validate(media);
         media.setCreatorId(userId);
         return mediaRepository.save(media);
     }
 
-    public boolean update(int id, MediaEntry media) {
-        if (!isValid(media) || mediaRepository.findById(id) == null) {
-            return false;
-        }
-        // TODO: spaeter prüfen ob der eingeloggte User auch der Ersteller ist
-        media.setId(id);
-        return mediaRepository.update(media);
+    public void update(int id, MediaEntry changes) {
+        MediaEntry existing = getById(id); // wirft 404, wenn es das Medium nicht gibt
+        validate(changes);
+        changes.setId(id);
+        changes.setCreatorId(existing.getCreatorId());
+        mediaRepository.update(changes);
     }
 
-    public boolean delete(int id) {
-        // TODO: auch hier später prüfen ob der User der Ersteller ist
-        return mediaRepository.delete(id);
+    public void delete(int id) {
+        getById(id); // wirft 404, wenn es das Medium nicht gibt
+        mediaRepository.delete(id);
     }
 
-    // Titel und Typ müssen immer dabei sein
-    private boolean isValid(MediaEntry media) {
+    private void validate(MediaEntry media) {
         if (media.getTitle() == null || media.getTitle().isBlank()) {
-            return false;
+            throw new ApiException(400, "Titel darf nicht leer sein");
         }
-        return media.getMediaType() != null;
+        if (media.getMediaType() == null) {
+            throw new ApiException(400, "Medientyp muss movie, series oder game sein");
+        }
     }
 }

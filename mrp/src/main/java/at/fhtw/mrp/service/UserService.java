@@ -1,5 +1,6 @@
 package at.fhtw.mrp.service;
 
+import at.fhtw.mrp.exception.ApiException;
 import at.fhtw.mrp.model.User;
 import at.fhtw.mrp.repository.UserRepository;
 
@@ -14,23 +15,25 @@ public class UserService {
         this.userRepository = userRepository;
     }
 
-    // gibt false zurück wenn Daten fehlen oder der Name schon vergeben ist
-    public boolean register(String username, String password) {
-        if (username == null || username.isBlank() || password == null || password.isBlank()) {
-            return false;
+    public void register(String username, String password) {
+        if (isEmpty(username) || isEmpty(password)) {
+            throw new ApiException(400, "Username und Passwort duerfen nicht leer sein");
         }
         if (userRepository.findByUsername(username) != null) {
-            return false;
+            throw new ApiException(409, "Username ist schon vergeben");
         }
-        // TODO: Passwort später noch hashen, jetzt wird es noch im Klartext gespeichert (I know, eigentlich ein No-GO :/)
-        return userRepository.save(new User(0, username, password, null));
+        // TODO: Passwort noch hashen, wird im naechsten Schritt eingebaut
+        userRepository.save(new User(0, username, password, null));
     }
 
-    // gibt den Token zurück oder null wenn Username/Passwort falsch sind
+    // gibt den neuen Token zurück
     public String login(String username, String password) {
+        if (isEmpty(username) || isEmpty(password)) {
+            throw new ApiException(400, "Username und Passwort duerfen nicht leer sein");
+        }
         User user = userRepository.findByUsername(username);
         if (user == null || !user.getPassword().equals(password)) {
-            return null;
+            throw new ApiException(401, "Username oder Passwort falsch");
         }
         // zufälliger Token
         String token = UUID.randomUUID().toString();
@@ -38,11 +41,19 @@ public class UserService {
         return token;
     }
 
-    // sucht den User zum Token, null heißt nicht eingeloggt
-    public User getUserByToken(String token) {
-        if (token == null || token.isBlank()) {
-            return null;
+    // gibt den eingeloggten User zurück, sonst 401
+    public User authenticate(String token) {
+        if (isEmpty(token)) {
+            throw new ApiException(401, "Kein Token mitgeschickt");
         }
-        return userRepository.findByToken(token);
+        User user = userRepository.findByToken(token);
+        if (user == null) {
+            throw new ApiException(401, "Token ist ungueltig");
+        }
+        return user;
+    }
+
+    private boolean isEmpty(String value) {
+        return value == null || value.isBlank();
     }
 }
