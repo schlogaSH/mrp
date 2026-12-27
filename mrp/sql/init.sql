@@ -26,13 +26,21 @@ CREATE TABLE IF NOT EXISTS media (
     creator_id      INT REFERENCES users(id)
 );
 
--- Ratings gibt es schon als Tabelle, die Logik dazu kommt erst bei der Endabgabe
+-- Eine Bewertung pro User und Medium (UNIQUE), Sterne nur von 1 bis 5 (CHECK)
 CREATE TABLE IF NOT EXISTS ratings (
     id         SERIAL PRIMARY KEY,
-    media_id   INT REFERENCES media(id) ON DELETE CASCADE,
-    user_id    INT REFERENCES users(id),
-    stars      INT,
+    media_id   INT NOT NULL REFERENCES media(id) ON DELETE CASCADE,
+    user_id    INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    stars      INT NOT NULL CHECK (stars BETWEEN 1 AND 5),
     comment    TEXT,
     confirmed  BOOLEAN DEFAULT FALSE,
-    created_at TIMESTAMP DEFAULT NOW()
+    created_at TIMESTAMP DEFAULT NOW(),
+    UNIQUE (media_id, user_id)
+);
+
+-- Likes auf Ratings: der Primary Key aus beiden Spalten erlaubt nur ein Like pro User und Rating
+CREATE TABLE IF NOT EXISTS rating_likes (
+    rating_id INT NOT NULL REFERENCES ratings(id) ON DELETE CASCADE,
+    user_id   INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    PRIMARY KEY (rating_id, user_id)
 );
