@@ -12,6 +12,7 @@ public class Rating {
     private String comment;
     private boolean confirmed; // Kommentar ist erst sichtbar wenn bestätigt
     private LocalDateTime createdAt;
+    private int likes; // Anzahl Likes, wird beim Laden aus der Datenbank gezählt
 
     public Rating() {
     }
@@ -36,4 +37,7 @@ public class Rating {
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+
+    public int getLikes() { return likes; }
+    public void setLikes(int likes) { this.likes = likes; }
 }

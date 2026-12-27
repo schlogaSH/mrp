@@ -15,6 +15,10 @@ import java.util.List;
 // Alles was mit der ratings Tabelle zu tun hat
 public class PostgresRatingRepository implements RatingRepository {
 
+    // zählt die Likes gleich mit, damit jedes Rating seine Like-Anzahl kennt
+    private static final String SELECT_RATING =
+            "SELECT r.*, (SELECT COUNT(*) FROM rating_likes l WHERE l.rating_id = r.id) AS likes FROM ratings r ";
+
     @Override
     public int save(Rating rating) {
         String sql = "INSERT INTO ratings (media_id, user_id, stars, comment) VALUES (?, ?, ?, ?) RETURNING id";
@@ -34,7 +38,7 @@ public class PostgresRatingRepository implements RatingRepository {
 
     @Override
     public Rating findById(int id) {
-        String sql = "SELECT * FROM ratings WHERE id = ?";
+        String sql = SELECT_RATING + "WHERE r.id = ?";
         try (Connection conn = Database.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, id);
@@ -50,7 +54,7 @@ public class PostgresRatingRepository implements RatingRepository {
 
     @Override
     public Rating findByMediaAndUser(int mediaId, int userId) {
-        String sql = "SELECT * FROM ratings WHERE media_id = ? AND user_id = ?";
+        String sql = SELECT_RATING + "WHERE r.media_id = ? AND r.user_id = ?";
         try (Connection conn = Database.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, mediaId);
@@ -68,7 +72,7 @@ public class PostgresRatingRepository implements RatingRepository {
     @Override
     public List<Rating> findByMedia(int mediaId) {
         List<Rating> list = new ArrayList<>();
-        String sql = "SELECT * FROM ratings WHERE media_id = ? ORDER BY created_at";
+        String sql = SELECT_RATING + "WHERE r.media_id = ? ORDER BY r.created_at";
         try (Connection conn = Database.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, mediaId);
@@ -109,6 +113,33 @@ public class PostgresRatingRepository implements RatingRepository {
         }
     }
 
+    @Override
+    public boolean hasLiked(int ratingId, int userId) {
+        String sql = "SELECT 1 FROM rating_likes WHERE rating_id = ? AND user_id = ?";
+        try (Connection conn = Database.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, ratingId);
+            stmt.setInt(2, userId);
+            ResultSet rs = stmt.executeQuery();
+            return rs.next();
+        } catch (SQLException e) {
+            throw new DatabaseException("Fehler beim Prüfen vom Like", e);
+        }
+    }
+
+    @Override
+    public void addLike(int ratingId, int userId) {
+        String sql = "INSERT INTO rating_likes (rating_id, user_id) VALUES (?, ?)";
+        try (Connection conn = Database.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, ratingId);
+            stmt.setInt(2, userId);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            throw new DatabaseException("Fehler beim Speichern vom Like", e);
+        }
+    }
+
     // macht aus einer Zeile der Tabelle ein Rating Objekt
     private Rating readRating(ResultSet rs) throws SQLException {
         Rating rating = new Rating();
@@ -119,6 +150,7 @@ public class PostgresRatingRepository implements RatingRepository {
         rating.setComment(rs.getString("comment"));
         rating.setConfirmed(rs.getBoolean("confirmed"));
         rating.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
+        rating.setLikes(rs.getInt("likes"));
         return rating;
     }
 }

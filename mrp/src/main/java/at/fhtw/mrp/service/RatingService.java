@@ -71,6 +71,18 @@ public class RatingService {
         ratingRepository.delete(ratingId);
     }
 
+    // ein User kann Ratings von anderen Usern liken, jedes nur einmal
+    public void like(int ratingId, User user) {
+        Rating rating = getById(ratingId);
+        if (rating.getUserId() == user.getId()) {
+            throw new ApiException(400, "Das eigene Rating kann man nicht liken");
+        }
+        if (ratingRepository.hasLiked(ratingId, user.getId())) {
+            throw new ApiException(409, "Du hast dieses Rating schon geliked");
+        }
+        ratingRepository.addLike(ratingId, user.getId());
+    }
+
     private Rating getById(int ratingId) {
         Rating rating = ratingRepository.findById(ratingId);
         if (rating == null) {

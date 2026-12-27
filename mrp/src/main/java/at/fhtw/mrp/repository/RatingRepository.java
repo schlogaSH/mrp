@@ -21,4 +21,8 @@ public interface RatingRepository {
     void update(Rating rating);
 
     void delete(int id);
+
+    boolean hasLiked(int ratingId, int userId);
+
+    void addLike(int ratingId, int userId);
 }

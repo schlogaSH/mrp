@@ -49,6 +49,15 @@ public class RatingHandler extends BaseHandler {
             } else {
                 methodNotAllowed(exchange);
             }
+        } else if (parts.length == 5 && parts[4].equals("like")) {
+            // /api/ratings/{id}/like
+            int id = parseId(parts[3]);
+            if (method.equals("POST")) {
+                ratingService.like(id, user);
+                sendMessage(exchange, 201, "Rating geliked");
+            } else {
+                methodNotAllowed(exchange);
+            }
         } else {
             sendMessage(exchange, 404, "Route nicht gefunden");
         }
