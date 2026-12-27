@@ -68,7 +68,7 @@ public class MediaHandler extends BaseHandler {
             // /api/media/{id}/ratings
             int id = parseId(parts[3]);
             if (method.equals("GET")) {
-                sendJson(exchange, 200, ratingService.getRatingsForMedia(id));
+                sendJson(exchange, 200, ratingService.getRatingsForMedia(id, user));
             } else {
                 methodNotAllowed(exchange);
             }

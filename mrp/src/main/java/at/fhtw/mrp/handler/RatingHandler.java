@@ -40,6 +40,15 @@ public class RatingHandler extends BaseHandler {
             } else {
                 methodNotAllowed(exchange);
             }
+        } else if (parts.length == 5 && parts[4].equals("confirm")) {
+            // /api/ratings/{id}/confirm
+            int id = parseId(parts[3]);
+            if (method.equals("POST")) {
+                ratingService.confirm(id, user);
+                sendMessage(exchange, 200, "Kommentar bestaetigt");
+            } else {
+                methodNotAllowed(exchange);
+            }
         } else {
             sendMessage(exchange, 404, "Route nicht gefunden");
         }

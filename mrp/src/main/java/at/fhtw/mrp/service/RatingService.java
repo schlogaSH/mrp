@@ -33,9 +33,17 @@ public class RatingService {
         return ratingRepository.save(input);
     }
 
-    public List<Rating> getRatingsForMedia(int mediaId) {
+    // Kommentare sind erst sichtbar, wenn der Ersteller sie bestätigt hat.
+    // Der Ersteller selbst sieht seinen Kommentar immer.
+    public List<Rating> getRatingsForMedia(int mediaId, User viewer) {
         checkMediaExists(mediaId);
-        return ratingRepository.findByMedia(mediaId);
+        List<Rating> ratings = ratingRepository.findByMedia(mediaId);
+        for (Rating rating : ratings) {
+            if (!rating.isConfirmed() && rating.getUserId() != viewer.getId()) {
+                rating.setComment(null);
+            }
+        }
+        return ratings;
     }
 
     public void update(int ratingId, Rating changes, User user) {
@@ -44,6 +52,16 @@ public class RatingService {
         checkStars(changes.getStars());
         rating.setStars(changes.getStars());
         rating.setComment(changes.getComment());
+        // ein geänderter Kommentar muss wieder neu bestätigt werden
+        rating.setConfirmed(false);
+        ratingRepository.update(rating);
+    }
+
+    // der Ersteller gibt seinen Kommentar frei, danach sehen ihn alle
+    public void confirm(int ratingId, User user) {
+        Rating rating = getById(ratingId);
+        checkOwner(rating, user);
+        rating.setConfirmed(true);
         ratingRepository.update(rating);
     }
 
