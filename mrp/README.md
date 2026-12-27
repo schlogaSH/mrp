@@ -32,5 +32,11 @@ aus der `docker-compose.yml` (localhost:5432, Datenbank/User/Passwort `mrp`).
 | GET | /api/media/{id} | ja | 200, 404 |
 | PUT | /api/media/{id} | ja, nur Ersteller | 200, 400, 403, 404 |
 | DELETE | /api/media/{id} | ja, nur Ersteller | 204, 403, 404 |
+| POST | /api/media/{id}/rate | ja | 201, 400, 404, 409 |
+| GET | /api/media/{id}/ratings | ja | 200, 404 |
+| PUT | /api/ratings/{id} | ja, nur Ersteller | 200, 400, 403, 404 |
+| DELETE | /api/ratings/{id} | ja, nur Ersteller | 204, 403, 404 |
+| POST | /api/ratings/{id}/confirm | ja, nur Ersteller | 200, 403, 404 |
+| POST | /api/ratings/{id}/like | ja | 201, 400, 404, 409 |
 
 Falsche HTTP-Methode: 405. Datenbankfehler: 500.

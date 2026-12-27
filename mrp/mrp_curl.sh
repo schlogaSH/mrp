@@ -89,6 +89,80 @@ echo "--- Medium 1 nochmal holen (404)"
 curl -i "$URL/media/1" -H "Authorization: Bearer $TOKEN"
 echo
 
+echo "=== RATINGS ==="
+
+echo "--- Neues Medium als user1 anlegen"
+MEDIA_ID=$(curl -s -X POST "$URL/media" -H "$JSON" -H "Authorization: Bearer $TOKEN" \
+  -d '{"title":"Interstellar","description":"Space","mediaType":"movie","releaseYear":2014,"genres":["sci-fi"],"ageRestriction":12}' | grep -o '[0-9]*')
+echo "Media id: $MEDIA_ID"
+echo
+
+echo "--- user2 bewertet das Medium (201)"
+RATING_ID=$(curl -s -X POST "$URL/media/$MEDIA_ID/rate" -H "$JSON" -H "Authorization: Bearer $TOKEN2" \
+  -d '{"stars":5,"comment":"Grossartig!"}' | grep -o '[0-9]*')
+echo "Rating id: $RATING_ID"
+echo
+
+echo "--- user2 bewertet nochmal (409)"
+curl -i -X POST "$URL/media/$MEDIA_ID/rate" -H "$JSON" -H "Authorization: Bearer $TOKEN2" -d '{"stars":4}'
+echo
+
+echo "--- Bewertung mit 6 Sternen (400)"
+curl -i -X POST "$URL/media/$MEDIA_ID/rate" -H "$JSON" -H "Authorization: Bearer $TOKEN" -d '{"stars":6}'
+echo
+
+echo "--- user1 bewertet mit 3 Sternen (201)"
+curl -i -X POST "$URL/media/$MEDIA_ID/rate" -H "$JSON" -H "Authorization: Bearer $TOKEN" -d '{"stars":3,"comment":"Ganz ok"}'
+echo
+
+echo "--- Ratings als user1 ansehen, Kommentar von user2 noch versteckt (200)"
+curl -i "$URL/media/$MEDIA_ID/ratings" -H "Authorization: Bearer $TOKEN"
+echo
+
+echo "--- user1 will den Kommentar von user2 bestaetigen (403)"
+curl -i -X POST "$URL/ratings/$RATING_ID/confirm" -H "Authorization: Bearer $TOKEN"
+echo
+
+echo "--- user2 bestaetigt seinen Kommentar (200)"
+curl -i -X POST "$URL/ratings/$RATING_ID/confirm" -H "Authorization: Bearer $TOKEN2"
+echo
+
+echo "--- Ratings als user1 ansehen, Kommentar jetzt sichtbar (200)"
+curl -i "$URL/media/$MEDIA_ID/ratings" -H "Authorization: Bearer $TOKEN"
+echo
+
+echo "--- user1 aendert das Rating von user2 (403)"
+curl -i -X PUT "$URL/ratings/$RATING_ID" -H "$JSON" -H "Authorization: Bearer $TOKEN" -d '{"stars":1}'
+echo
+
+echo "--- user2 aendert sein Rating (200)"
+curl -i -X PUT "$URL/ratings/$RATING_ID" -H "$JSON" -H "Authorization: Bearer $TOKEN2" -d '{"stars":4,"comment":"Sehr gut"}'
+echo
+
+echo "--- user1 liked das Rating von user2 (201)"
+curl -i -X POST "$URL/ratings/$RATING_ID/like" -H "Authorization: Bearer $TOKEN"
+echo
+
+echo "--- user1 liked nochmal (409)"
+curl -i -X POST "$URL/ratings/$RATING_ID/like" -H "Authorization: Bearer $TOKEN"
+echo
+
+echo "--- user2 liked sein eigenes Rating (400)"
+curl -i -X POST "$URL/ratings/$RATING_ID/like" -H "Authorization: Bearer $TOKEN2"
+echo
+
+echo "--- Medium mit Durchschnittsbewertung (200, averageScore 3.5)"
+curl -i "$URL/media/$MEDIA_ID" -H "Authorization: Bearer $TOKEN"
+echo
+
+echo "--- user1 loescht das Rating von user2 (403)"
+curl -i -X DELETE "$URL/ratings/$RATING_ID" -H "Authorization: Bearer $TOKEN"
+echo
+
+echo "--- user2 loescht sein Rating (204)"
+curl -i -X DELETE "$URL/ratings/$RATING_ID" -H "Authorization: Bearer $TOKEN2"
+echo
+
 echo "=== LOGOUT ==="
 
 echo "--- Logout user1 (204)"
