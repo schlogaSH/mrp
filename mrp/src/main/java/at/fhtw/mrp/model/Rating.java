@@ -3,7 +3,6 @@ package at.fhtw.mrp.model;
 import java.time.LocalDateTime;
 
 // Eine Bewertung von einem User zu einem Media Eintrag
-// Wird bei der Zwischenabgabe noch nicht verwendet, kommt erst später dazu
 public class Rating {
 
     private int id;
@@ -13,6 +12,7 @@ public class Rating {
     private String comment;
     private boolean confirmed; // Kommentar ist erst sichtbar wenn bestätigt
     private LocalDateTime createdAt;
+    private int likes; // Anzahl Likes, wird beim Laden aus der Datenbank gezählt
 
     public Rating() {
     }
@@ -37,4 +37,7 @@ public class Rating {
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+
+    public int getLikes() { return likes; }
+    public void setLikes(int likes) { this.likes = likes; }
 }

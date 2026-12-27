@@ -1,12 +1,18 @@
 package at.fhtw.mrp.service;
 
+import at.fhtw.mrp.exception.ApiException;
 import at.fhtw.mrp.model.MediaEntry;
+import at.fhtw.mrp.model.User;
 import at.fhtw.mrp.repository.MediaRepository;
 
+import java.time.Year;
 import java.util.List;
 
 // Logik für die Media Eintraege
 public class MediaService {
+
+    private static final int MIN_RELEASE_YEAR = 1850;
+    private static final int MAX_AGE_RESTRICTION = 18;
 
     private final MediaRepository mediaRepository;
 
@@ -20,37 +26,56 @@ public class MediaService {
     }
 
     public MediaEntry getById(int id) {
-        return mediaRepository.findById(id);
+        MediaEntry media = mediaRepository.findById(id);
+        if (media == null) {
+            throw new ApiException(404, "Medium nicht gefunden");
+        }
+        return media;
     }
 
-    // gibt die neue id zurück, -1 wenn etwas nicht passt
+    // gibt die neue id zurück
     public int create(MediaEntry media, int userId) {
-        if (!isValid(media)) {
-            return -1;
-        }
+        validate(media);
         media.setCreatorId(userId);
         return mediaRepository.save(media);
     }
 
-    public boolean update(int id, MediaEntry media) {
-        if (!isValid(media) || mediaRepository.findById(id) == null) {
-            return false;
+    public void update(int id, MediaEntry changes, User user) {
+        MediaEntry existing = getById(id); // wirft 404, wenn es das Medium nicht gibt
+        checkOwner(existing, user);
+        validate(changes);
+        changes.setId(id);
+        changes.setCreatorId(existing.getCreatorId());
+        mediaRepository.update(changes);
+    }
+
+    public void delete(int id, User user) {
+        MediaEntry existing = getById(id); // wirft 404, wenn es das Medium nicht gibt
+        checkOwner(existing, user);
+        mediaRepository.delete(id);
+    }
+
+    // nur der User, der das Medium angelegt hat, darf es ändern oder löschen
+    private void checkOwner(MediaEntry media, User user) {
+        if (media.getCreatorId() != user.getId()) {
+            throw new ApiException(403, "Nur der Ersteller darf dieses Medium aendern oder loeschen");
         }
-        // TODO: spaeter prüfen ob der eingeloggte User auch der Ersteller ist
-        media.setId(id);
-        return mediaRepository.update(media);
     }
 
-    public boolean delete(int id) {
-        // TODO: auch hier später prüfen ob der User der Ersteller ist
-        return mediaRepository.delete(id);
-    }
-
-    // Titel und Typ müssen immer dabei sein
-    private boolean isValid(MediaEntry media) {
+    private void validate(MediaEntry media) {
         if (media.getTitle() == null || media.getTitle().isBlank()) {
-            return false;
+            throw new ApiException(400, "Titel darf nicht leer sein");
         }
-        return media.getMediaType() != null;
+        if (media.getMediaType() == null) {
+            throw new ApiException(400, "Medientyp muss movie, series oder game sein");
+        }
+        // ein paar Jahre in die Zukunft sind erlaubt, z.B. für angekündigte Spiele
+        int maxYear = Year.now().getValue() + 5;
+        if (media.getReleaseYear() < MIN_RELEASE_YEAR || media.getReleaseYear() > maxYear) {
+            throw new ApiException(400, "Erscheinungsjahr muss zwischen " + MIN_RELEASE_YEAR + " und " + maxYear + " liegen");
+        }
+        if (media.getAgeRestriction() < 0 || media.getAgeRestriction() > MAX_AGE_RESTRICTION) {
+            throw new ApiException(400, "Altersbeschraenkung muss zwischen 0 und " + MAX_AGE_RESTRICTION + " liegen");
+        }
     }
 }

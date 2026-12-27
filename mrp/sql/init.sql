@@ -3,8 +3,16 @@
 CREATE TABLE IF NOT EXISTS users (
     id       SERIAL PRIMARY KEY,
     username VARCHAR(50) UNIQUE NOT NULL,
-    password VARCHAR(100) NOT NULL,
-    token    VARCHAR(100)
+    password VARCHAR(100) NOT NULL
+);
+
+-- Ein Login erzeugt eine Session. Ein User kann mehrere gleichzeitig haben (z.B. Laptop und Handy).
+-- Abgelaufene Tokens werden nicht mehr akzeptiert, beim Logout wird die Session gelöscht.
+CREATE TABLE IF NOT EXISTS sessions (
+    token      VARCHAR(100) PRIMARY KEY,
+    user_id    INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at TIMESTAMP DEFAULT NOW(),
+    expires_at TIMESTAMP NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS media (
@@ -18,13 +26,21 @@ CREATE TABLE IF NOT EXISTS media (
     creator_id      INT REFERENCES users(id)
 );
 
--- Ratings gibt es schon als Tabelle, die Logik dazu kommt erst bei der Endabgabe
+-- Eine Bewertung pro User und Medium (UNIQUE), Sterne nur von 1 bis 5 (CHECK)
 CREATE TABLE IF NOT EXISTS ratings (
     id         SERIAL PRIMARY KEY,
-    media_id   INT REFERENCES media(id) ON DELETE CASCADE,
-    user_id    INT REFERENCES users(id),
-    stars      INT,
+    media_id   INT NOT NULL REFERENCES media(id) ON DELETE CASCADE,
+    user_id    INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    stars      INT NOT NULL CHECK (stars BETWEEN 1 AND 5),
     comment    TEXT,
     confirmed  BOOLEAN DEFAULT FALSE,
-    created_at TIMESTAMP DEFAULT NOW()
+    created_at TIMESTAMP DEFAULT NOW(),
+    UNIQUE (media_id, user_id)
+);
+
+-- Likes auf Ratings: der Primary Key aus beiden Spalten erlaubt nur ein Like pro User und Rating
+CREATE TABLE IF NOT EXISTS rating_likes (
+    rating_id INT NOT NULL REFERENCES ratings(id) ON DELETE CASCADE,
+    user_id   INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    PRIMARY KEY (rating_id, user_id)
 );
