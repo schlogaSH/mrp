@@ -14,6 +14,7 @@ public class MediaEntry {
     private List<String> genres = new ArrayList<>();
     private int ageRestriction;
     private int creatorId; // wer den Eintrag angelegt hat
+    private double averageScore; // Durchschnitt aller Ratings, wird beim Laden berechnet
 
     public MediaEntry() {
     }
@@ -41,4 +42,7 @@ public class MediaEntry {
 
     public int getCreatorId() { return creatorId; }
     public void setCreatorId(int creatorId) { this.creatorId = creatorId; }
+
+    public double getAverageScore() { return averageScore; }
+    public void setAverageScore(double averageScore) { this.averageScore = averageScore; }
 }

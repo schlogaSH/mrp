@@ -16,10 +16,17 @@ import java.util.List;
 // Alles was mit der media Tabelle zu tun hat
 public class PostgresMediaRepository implements MediaRepository {
 
+    // Der Durchschnitt wird bei jedem Laden aus den Ratings berechnet und nicht extra gespeichert.
+    // So stimmt er immer, auch wenn ein Rating geändert oder gelöscht wird.
+    // COALESCE gibt 0 zurück, wenn es noch keine Ratings gibt.
+    private static final String SELECT_MEDIA =
+            "SELECT m.*, COALESCE((SELECT ROUND(AVG(r.stars), 1) FROM ratings r WHERE r.media_id = m.id), 0) AS average_score "
+            + "FROM media m ";
+
     @Override
     public List<MediaEntry> findAll() {
         List<MediaEntry> list = new ArrayList<>();
-        String sql = "SELECT * FROM media ORDER BY id";
+        String sql = SELECT_MEDIA + "ORDER BY m.id";
         try (Connection conn = Database.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             ResultSet rs = stmt.executeQuery();
@@ -34,7 +41,7 @@ public class PostgresMediaRepository implements MediaRepository {
 
     @Override
     public MediaEntry findById(int id) {
-        String sql = "SELECT * FROM media WHERE id = ?";
+        String sql = SELECT_MEDIA + "WHERE m.id = ?";
         try (Connection conn = Database.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, id);
@@ -110,6 +117,7 @@ public class PostgresMediaRepository implements MediaRepository {
         media.setReleaseYear(rs.getInt("release_year"));
         media.setAgeRestriction(rs.getInt("age_restriction"));
         media.setCreatorId(rs.getInt("creator_id"));
+        media.setAverageScore(rs.getDouble("average_score"));
 
         // Genres sind in der Datenbank einfach mit Beistrich getrennt gespeichert
         String genres = rs.getString("genres");
