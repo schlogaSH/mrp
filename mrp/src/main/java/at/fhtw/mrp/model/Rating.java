@@ -3,7 +3,6 @@ package at.fhtw.mrp.model;
 import java.time.LocalDateTime;
 
 // Eine Bewertung von einem User zu einem Media Eintrag
-// Wird bei der Zwischenabgabe noch nicht verwendet, kommt erst später dazu
 public class Rating {
 
     private int id;

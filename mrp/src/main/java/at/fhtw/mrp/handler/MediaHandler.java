@@ -2,8 +2,10 @@ package at.fhtw.mrp.handler;
 
 import at.fhtw.mrp.exception.ApiException;
 import at.fhtw.mrp.model.MediaEntry;
+import at.fhtw.mrp.model.Rating;
 import at.fhtw.mrp.model.User;
 import at.fhtw.mrp.service.MediaService;
+import at.fhtw.mrp.service.RatingService;
 import at.fhtw.mrp.service.UserService;
 import com.sun.net.httpserver.HttpExchange;
 
@@ -14,10 +16,12 @@ import java.util.Map;
 public class MediaHandler extends BaseHandler {
 
     private final MediaService mediaService;
+    private final RatingService ratingService;
     private final UserService userService;
 
-    public MediaHandler(MediaService mediaService, UserService userService) {
+    public MediaHandler(MediaService mediaService, RatingService ratingService, UserService userService) {
         this.mediaService = mediaService;
+        this.ratingService = ratingService;
         this.userService = userService;
     }
 
@@ -52,8 +56,24 @@ public class MediaHandler extends BaseHandler {
             } else {
                 methodNotAllowed(exchange);
             }
+        } else if (parts.length == 5 && parts[4].equals("rate")) {
+            // /api/media/{id}/rate
+            int id = parseId(parts[3]);
+            if (method.equals("POST")) {
+                rate(exchange, id, user);
+            } else {
+                methodNotAllowed(exchange);
+            }
+        } else if (parts.length == 5 && parts[4].equals("ratings")) {
+            // /api/media/{id}/ratings
+            int id = parseId(parts[3]);
+            if (method.equals("GET")) {
+                sendJson(exchange, 200, ratingService.getRatingsForMedia(id));
+            } else {
+                methodNotAllowed(exchange);
+            }
         } else {
-            // TODO: /rate und /favorite kommen bei der Endabgabe
+            // TODO: /favorite kommt noch
             sendMessage(exchange, 404, "Route nicht gefunden");
         }
     }
@@ -68,6 +88,12 @@ public class MediaHandler extends BaseHandler {
         MediaEntry media = mapper.readValue(readBody(exchange), MediaEntry.class);
         mediaService.update(id, media, user);
         sendMessage(exchange, 200, "Medium aktualisiert");
+    }
+
+    private void rate(HttpExchange exchange, int mediaId, User user) throws IOException {
+        Rating rating = mapper.readValue(readBody(exchange), Rating.class);
+        int newId = ratingService.rate(mediaId, rating, user);
+        sendJson(exchange, 201, Map.of("id", newId));
     }
 
     private int parseId(String text) {

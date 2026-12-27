@@ -4,6 +4,8 @@ import at.fhtw.mrp.exception.ApiException;
 import at.fhtw.mrp.exception.DatabaseException;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 
@@ -15,7 +17,11 @@ import java.util.Map;
 // Gemeinsame Hilfsmethoden für alle Handler, damit ich das nicht überall neu schreiben muss
 public abstract class BaseHandler implements HttpHandler {
 
-    protected final ObjectMapper mapper = new ObjectMapper();
+    // JavaTimeModule wird gebraucht, damit Jackson LocalDateTime (z.B. createdAt) in JSON umwandeln kann.
+    // Ohne WRITE_DATES_AS_TIMESTAMPS kommt das Datum als lesbarer Text, z.B. "2026-12-27T14:30:00"
+    protected final ObjectMapper mapper = new ObjectMapper()
+            .registerModule(new JavaTimeModule())
+            .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
     // Hier werden alle Fehler an einer Stelle in den passenden Statuscode übersetzt.
     // Die einzelnen Handler schreiben nur noch handleRequest.
