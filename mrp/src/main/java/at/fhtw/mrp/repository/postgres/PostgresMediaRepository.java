@@ -18,9 +18,10 @@ public class PostgresMediaRepository implements MediaRepository {
 
     // Der Durchschnitt wird bei jedem Laden aus den Ratings berechnet und nicht extra gespeichert.
     // So stimmt er immer, auch wenn ein Rating geändert oder gelöscht wird.
-    // COALESCE gibt 0 zurück, wenn es noch keine Ratings gibt.
+    // COALESCE gibt 0 zurück, wenn es noch keine Ratings gibt. Die Favoriten werden genauso gezählt.
     private static final String SELECT_MEDIA =
-            "SELECT m.*, COALESCE((SELECT ROUND(AVG(r.stars), 1) FROM ratings r WHERE r.media_id = m.id), 0) AS average_score "
+            "SELECT m.*, COALESCE((SELECT ROUND(AVG(r.stars), 1) FROM ratings r WHERE r.media_id = m.id), 0) AS average_score, "
+            + "(SELECT COUNT(*) FROM favorites f WHERE f.media_id = m.id) AS favorite_count "
             + "FROM media m ";
 
     @Override
@@ -118,6 +119,7 @@ public class PostgresMediaRepository implements MediaRepository {
         media.setAgeRestriction(rs.getInt("age_restriction"));
         media.setCreatorId(rs.getInt("creator_id"));
         media.setAverageScore(rs.getDouble("average_score"));
+        media.setFavoriteCount(rs.getInt("favorite_count"));
 
         // Genres sind in der Datenbank einfach mit Beistrich getrennt gespeichert
         String genres = rs.getString("genres");
