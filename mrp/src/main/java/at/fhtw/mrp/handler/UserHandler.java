@@ -1,6 +1,7 @@
 package at.fhtw.mrp.handler;
 
 import at.fhtw.mrp.model.User;
+import at.fhtw.mrp.service.FavoriteService;
 import at.fhtw.mrp.service.UserService;
 import com.sun.net.httpserver.HttpExchange;
 
@@ -11,9 +12,11 @@ import java.util.Map;
 public class UserHandler extends BaseHandler {
 
     private final UserService userService;
+    private final FavoriteService favoriteService;
 
-    public UserHandler(UserService userService) {
+    public UserHandler(UserService userService, FavoriteService favoriteService) {
         this.userService = userService;
+        this.favoriteService = favoriteService;
     }
 
     @Override
@@ -40,8 +43,15 @@ public class UserHandler extends BaseHandler {
             } else {
                 methodNotAllowed(exchange);
             }
+        } else if (path.equals("/api/users/favorites")) {
+            if (method.equals("GET")) {
+                User user = userService.authenticate(getToken(exchange));
+                sendJson(exchange, 200, favoriteService.getFavorites(user));
+            } else {
+                methodNotAllowed(exchange);
+            }
         } else {
-            // TODO: Profil, Rating-Verlauf und Favoriten kommen bei der Endabgabe
+            // TODO: Profil und Rating-Verlauf kommen noch
             sendMessage(exchange, 404, "Route nicht gefunden");
         }
     }

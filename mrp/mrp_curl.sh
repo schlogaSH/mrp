@@ -163,6 +163,36 @@ echo "--- user2 loescht sein Rating (204)"
 curl -i -X DELETE "$URL/ratings/$RATING_ID" -H "Authorization: Bearer $TOKEN2"
 echo
 
+echo "=== FAVORITEN ==="
+
+echo "--- user2 markiert das Medium als Favorit (201)"
+curl -i -X POST "$URL/media/$MEDIA_ID/favorite" -H "Authorization: Bearer $TOKEN2"
+echo
+
+echo "--- nochmal als Favorit markieren (409)"
+curl -i -X POST "$URL/media/$MEDIA_ID/favorite" -H "Authorization: Bearer $TOKEN2"
+echo
+
+echo "--- nicht vorhandenes Medium als Favorit (404)"
+curl -i -X POST "$URL/media/999/favorite" -H "Authorization: Bearer $TOKEN2"
+echo
+
+echo "--- Favoritenliste von user2 (200)"
+curl -i "$URL/users/favorites" -H "Authorization: Bearer $TOKEN2"
+echo
+
+echo "--- Medium mit favoriteCount 1 (200)"
+curl -i "$URL/media/$MEDIA_ID" -H "Authorization: Bearer $TOKEN"
+echo
+
+echo "--- user2 entfernt den Favoriten (204)"
+curl -i -X DELETE "$URL/media/$MEDIA_ID/favorite" -H "Authorization: Bearer $TOKEN2"
+echo
+
+echo "--- nochmal entfernen (404)"
+curl -i -X DELETE "$URL/media/$MEDIA_ID/favorite" -H "Authorization: Bearer $TOKEN2"
+echo
+
 echo "=== LOGOUT ==="
 
 echo "--- Logout user1 (204)"

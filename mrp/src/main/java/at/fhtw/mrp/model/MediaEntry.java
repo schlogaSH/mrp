@@ -15,6 +15,7 @@ public class MediaEntry {
     private int ageRestriction;
     private int creatorId; // wer den Eintrag angelegt hat
     private double averageScore; // Durchschnitt aller Ratings, wird beim Laden berechnet
+    private int favoriteCount; // wie viele User das Medium als Favorit haben, wird beim Laden gezählt
 
     public MediaEntry() {
     }
@@ -45,4 +46,7 @@ public class MediaEntry {
 
     public double getAverageScore() { return averageScore; }
     public void setAverageScore(double averageScore) { this.averageScore = averageScore; }
+
+    public int getFavoriteCount() { return favoriteCount; }
+    public void setFavoriteCount(int favoriteCount) { this.favoriteCount = favoriteCount; }
 }

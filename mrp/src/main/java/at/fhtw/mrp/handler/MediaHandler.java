@@ -4,6 +4,7 @@ import at.fhtw.mrp.exception.ApiException;
 import at.fhtw.mrp.model.MediaEntry;
 import at.fhtw.mrp.model.Rating;
 import at.fhtw.mrp.model.User;
+import at.fhtw.mrp.service.FavoriteService;
 import at.fhtw.mrp.service.MediaService;
 import at.fhtw.mrp.service.RatingService;
 import at.fhtw.mrp.service.UserService;
@@ -17,11 +18,14 @@ public class MediaHandler extends BaseHandler {
 
     private final MediaService mediaService;
     private final RatingService ratingService;
+    private final FavoriteService favoriteService;
     private final UserService userService;
 
-    public MediaHandler(MediaService mediaService, RatingService ratingService, UserService userService) {
+    public MediaHandler(MediaService mediaService, RatingService ratingService,
+                        FavoriteService favoriteService, UserService userService) {
         this.mediaService = mediaService;
         this.ratingService = ratingService;
+        this.favoriteService = favoriteService;
         this.userService = userService;
     }
 
@@ -72,8 +76,19 @@ public class MediaHandler extends BaseHandler {
             } else {
                 methodNotAllowed(exchange);
             }
+        } else if (parts.length == 5 && parts[4].equals("favorite")) {
+            // /api/media/{id}/favorite
+            int id = parseId(parts[3]);
+            if (method.equals("POST")) {
+                favoriteService.addFavorite(id, user);
+                sendMessage(exchange, 201, "Zu Favoriten hinzugefuegt");
+            } else if (method.equals("DELETE")) {
+                favoriteService.removeFavorite(id, user);
+                sendEmpty(exchange, 204);
+            } else {
+                methodNotAllowed(exchange);
+            }
         } else {
-            // TODO: /favorite kommt noch
             sendMessage(exchange, 404, "Route nicht gefunden");
         }
     }

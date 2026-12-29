@@ -44,3 +44,11 @@ CREATE TABLE IF NOT EXISTS rating_likes (
     user_id   INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     PRIMARY KEY (rating_id, user_id)
 );
+
+-- Favoriten: der Primary Key aus beiden Spalten erlaubt jedes Medium nur einmal pro User
+CREATE TABLE IF NOT EXISTS favorites (
+    user_id    INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    media_id   INT NOT NULL REFERENCES media(id) ON DELETE CASCADE,
+    created_at TIMESTAMP DEFAULT NOW(),
+    PRIMARY KEY (user_id, media_id)
+);

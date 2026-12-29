@@ -38,5 +38,14 @@ aus der `docker-compose.yml` (localhost:5432, Datenbank/User/Passwort `mrp`).
 | DELETE | /api/ratings/{id} | ja, nur Ersteller | 204, 403, 404 |
 | POST | /api/ratings/{id}/confirm | ja, nur Ersteller | 200, 403, 404 |
 | POST | /api/ratings/{id}/like | ja | 201, 400, 404, 409 |
+| POST | /api/media/{id}/favorite | ja | 201, 404, 409 |
+| DELETE | /api/media/{id}/favorite | ja | 204, 404 |
+| GET | /api/users/favorites | ja | 200 |
 
 Falsche HTTP-Methode: 405. Datenbankfehler: 500.
+
+## Tests
+
+Unit-Tests liegen unter `src/test/java` und laufen in IntelliJ per Rechtsklick
+auf den Ordner -> Run 'All Tests' oder mit `mvn test`. Die Repositories werden
+mit Mockito gemockt, eine Datenbank ist dafuer nicht noetig.
