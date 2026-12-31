@@ -42,12 +42,43 @@ public class PostgresUserRepository implements UserRepository {
         }
     }
 
+    @Override
+    public User findById(int id) {
+        String sql = "SELECT * FROM users WHERE id = ?";
+        try (Connection conn = Database.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, id);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                return readUser(rs);
+            }
+            return null;
+        } catch (SQLException e) {
+            throw new DatabaseException("Fehler beim Suchen vom User", e);
+        }
+    }
+
+    @Override
+    public void updateEmail(int userId, String email) {
+        String sql = "UPDATE users SET email = ? WHERE id = ?";
+        try (Connection conn = Database.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, email);
+            stmt.setInt(2, userId);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            throw new DatabaseException("Fehler beim Ändern der E-Mail", e);
+        }
+    }
+
     // macht aus einer Zeile der Tabelle ein User Objekt
     private User readUser(ResultSet rs) throws SQLException {
-        return new User(
+        User user = new User(
                 rs.getInt("id"),
                 rs.getString("username"),
                 rs.getString("password")
         );
+        user.setEmail(rs.getString("email"));
+        return user;
     }
 }
