@@ -87,6 +87,23 @@ public class PostgresRatingRepository implements RatingRepository {
     }
 
     @Override
+    public List<Rating> findByUser(int userId) {
+        List<Rating> list = new ArrayList<>();
+        String sql = SELECT_RATING + "WHERE r.user_id = ? ORDER BY r.created_at DESC";
+        try (Connection conn = Database.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, userId);
+            ResultSet rs = stmt.executeQuery();
+            while (rs.next()) {
+                list.add(readRating(rs));
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Fehler beim Laden der Ratings", e);
+        }
+        return list;
+    }
+
+    @Override
     public void update(Rating rating) {
         String sql = "UPDATE ratings SET stars = ?, comment = ?, confirmed = ? WHERE id = ?";
         try (Connection conn = Database.getConnection();

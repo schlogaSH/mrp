@@ -6,6 +6,7 @@ public class User {
     private int id;
     private String username;
     private String password; // beim Registrieren das eingegebene Passwort, aus der Datenbank der BCrypt-Hash
+    private String email; // optional, kann im Profil geändert werden
 
     // leerer Konstruktor, den braucht Jackson zum Einlesen vom JSON
     public User() {
@@ -25,4 +26,7 @@ public class User {
 
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }
+
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
 }

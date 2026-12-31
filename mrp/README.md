@@ -41,6 +41,9 @@ aus der `docker-compose.yml` (localhost:5432, Datenbank/User/Passwort `mrp`).
 | POST | /api/media/{id}/favorite | ja | 201, 404, 409 |
 | DELETE | /api/media/{id}/favorite | ja | 204, 404 |
 | GET | /api/users/favorites | ja | 200 |
+| GET | /api/users/profile | ja | 200 |
+| PUT | /api/users/profile | ja | 200, 400 |
+| GET | /api/users/ratings | ja | 200 |
 
 Falsche HTTP-Methode: 405. Datenbankfehler: 500.
 

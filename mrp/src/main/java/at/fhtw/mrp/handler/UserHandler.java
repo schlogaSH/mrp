@@ -2,6 +2,8 @@ package at.fhtw.mrp.handler;
 
 import at.fhtw.mrp.model.User;
 import at.fhtw.mrp.service.FavoriteService;
+import at.fhtw.mrp.service.ProfileService;
+import at.fhtw.mrp.service.RatingService;
 import at.fhtw.mrp.service.UserService;
 import com.sun.net.httpserver.HttpExchange;
 
@@ -13,10 +15,15 @@ public class UserHandler extends BaseHandler {
 
     private final UserService userService;
     private final FavoriteService favoriteService;
+    private final RatingService ratingService;
+    private final ProfileService profileService;
 
-    public UserHandler(UserService userService, FavoriteService favoriteService) {
+    public UserHandler(UserService userService, FavoriteService favoriteService,
+                       RatingService ratingService, ProfileService profileService) {
         this.userService = userService;
         this.favoriteService = favoriteService;
+        this.ratingService = ratingService;
+        this.profileService = profileService;
     }
 
     @Override
@@ -50,8 +57,25 @@ public class UserHandler extends BaseHandler {
             } else {
                 methodNotAllowed(exchange);
             }
+        } else if (path.equals("/api/users/ratings")) {
+            if (method.equals("GET")) {
+                User user = userService.authenticate(getToken(exchange));
+                sendJson(exchange, 200, ratingService.getRatingHistory(user));
+            } else {
+                methodNotAllowed(exchange);
+            }
+        } else if (path.equals("/api/users/profile")) {
+            if (method.equals("GET")) {
+                User user = userService.authenticate(getToken(exchange));
+                sendJson(exchange, 200, profileService.getProfile(user));
+            } else if (method.equals("PUT")) {
+                User user = userService.authenticate(getToken(exchange));
+                User input = mapper.readValue(readBody(exchange), User.class);
+                sendJson(exchange, 200, profileService.updateProfile(user, input.getEmail()));
+            } else {
+                methodNotAllowed(exchange);
+            }
         } else {
-            // TODO: Profil und Rating-Verlauf kommen noch
             sendMessage(exchange, 404, "Route nicht gefunden");
         }
     }

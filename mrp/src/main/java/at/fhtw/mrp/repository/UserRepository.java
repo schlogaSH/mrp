@@ -11,4 +11,9 @@ public interface UserRepository {
 
     // gibt null zurück, wenn es den User nicht gibt
     User findByUsername(String username);
+
+    // gibt null zurück, wenn es den User nicht gibt
+    User findById(int id);
+
+    void updateEmail(int userId, String email);
 }

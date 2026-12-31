@@ -46,6 +46,11 @@ public class RatingService {
         return ratings;
     }
 
+    // alle eigenen Ratings, hier sieht der User auch seine unbestätigten Kommentare
+    public List<Rating> getRatingHistory(User user) {
+        return ratingRepository.findByUser(user.getId());
+    }
+
     public void update(int ratingId, Rating changes, User user) {
         Rating rating = getById(ratingId);
         checkOwner(rating, user);

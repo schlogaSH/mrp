@@ -18,6 +18,9 @@ public interface RatingRepository {
 
     List<Rating> findByMedia(int mediaId);
 
+    // alle Ratings von einem User, neueste zuerst
+    List<Rating> findByUser(int userId);
+
     void update(Rating rating);
 
     void delete(int id);

@@ -3,7 +3,8 @@
 CREATE TABLE IF NOT EXISTS users (
     id       SERIAL PRIMARY KEY,
     username VARCHAR(50) UNIQUE NOT NULL,
-    password VARCHAR(100) NOT NULL
+    password VARCHAR(100) NOT NULL,
+    email    VARCHAR(100)
 );
 
 -- Ein Login erzeugt eine Session. Ein User kann mehrere gleichzeitig haben (z.B. Laptop und Handy).

@@ -193,6 +193,32 @@ echo "--- nochmal entfernen (404)"
 curl -i -X DELETE "$URL/media/$MEDIA_ID/favorite" -H "Authorization: Bearer $TOKEN2"
 echo
 
+echo "=== PROFIL ==="
+
+echo "--- user2 bewertet das Medium nochmal fuer die Statistik (201)"
+curl -i -X POST "$URL/media/$MEDIA_ID/rate" -H "$JSON" -H "Authorization: Bearer $TOKEN2" -d '{"stars":4,"comment":"Wieder gesehen"}'
+echo
+
+echo "--- Profil von user2 mit Statistiken (200)"
+curl -i "$URL/users/profile" -H "Authorization: Bearer $TOKEN2"
+echo
+
+echo "--- E-Mail aendern (200)"
+curl -i -X PUT "$URL/users/profile" -H "$JSON" -H "Authorization: Bearer $TOKEN2" -d '{"email":"user2@example.com"}'
+echo
+
+echo "--- ungueltige E-Mail (400)"
+curl -i -X PUT "$URL/users/profile" -H "$JSON" -H "Authorization: Bearer $TOKEN2" -d '{"email":"keine-email"}'
+echo
+
+echo "--- Rating-Verlauf von user2 (200)"
+curl -i "$URL/users/ratings" -H "Authorization: Bearer $TOKEN2"
+echo
+
+echo "--- Profil ohne Token (401)"
+curl -i "$URL/users/profile"
+echo
+
 echo "=== LOGOUT ==="
 
 echo "--- Logout user1 (204)"
