@@ -15,6 +15,7 @@ import at.fhtw.mrp.repository.postgres.PostgresSessionRepository;
 import at.fhtw.mrp.repository.postgres.PostgresUserRepository;
 import at.fhtw.mrp.service.FavoriteService;
 import at.fhtw.mrp.service.MediaService;
+import at.fhtw.mrp.service.ProfileService;
 import at.fhtw.mrp.service.RatingService;
 import at.fhtw.mrp.service.UserService;
 import com.sun.net.httpserver.HttpServer;
@@ -37,9 +38,10 @@ public class Main {
         MediaService mediaService = new MediaService(mediaRepository);
         RatingService ratingService = new RatingService(ratingRepository, mediaRepository);
         FavoriteService favoriteService = new FavoriteService(favoriteRepository, mediaRepository);
+        ProfileService profileService = new ProfileService(userRepository, ratingRepository, mediaRepository, favoriteRepository);
 
         HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
-        server.createContext("/api/users", new UserHandler(userService, favoriteService, ratingService));
+        server.createContext("/api/users", new UserHandler(userService, favoriteService, ratingService, profileService));
         server.createContext("/api/media", new MediaHandler(mediaService, ratingService, favoriteService, userService));
         server.createContext("/api/ratings", new RatingHandler(ratingService, userService));
         server.start();
