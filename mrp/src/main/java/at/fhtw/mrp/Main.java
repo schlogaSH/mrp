@@ -39,7 +39,7 @@ public class Main {
         FavoriteService favoriteService = new FavoriteService(favoriteRepository, mediaRepository);
 
         HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
-        server.createContext("/api/users", new UserHandler(userService, favoriteService));
+        server.createContext("/api/users", new UserHandler(userService, favoriteService, ratingService));
         server.createContext("/api/media", new MediaHandler(mediaService, ratingService, favoriteService, userService));
         server.createContext("/api/ratings", new RatingHandler(ratingService, userService));
         server.start();
